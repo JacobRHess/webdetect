@@ -45,7 +45,6 @@ known name is exactly the post-exploitation step worth catching.
 ## Run it
 
 ```bash
-mkdir -p .audit
 docker compose up -d
 uv sync
 uv run pytest -v

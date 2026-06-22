@@ -1,5 +1,7 @@
 import json
 import os
+import shlex
+import subprocess
 import time
 import uuid
 from pathlib import Path
@@ -9,8 +11,15 @@ import requests
 import yaml
 
 BASE_URL = os.environ.get("WEBDETECT_URL", "http://localhost:8080")
-AUDIT_LOG = Path(os.environ.get("WEBDETECT_AUDIT", ".audit/audit.log"))
 ROOT = Path(__file__).resolve().parent.parent
+
+# How to read ModSecurity's audit log. Reading it back out of the container
+# (rather than a host bind-mount) avoids cross-user file-permission differences
+# between Docker Desktop and the Linux CI runner.
+LOG_CMD = os.environ.get(
+    "WEBDETECT_LOG_CMD",
+    "docker compose exec -T -u root waf cat /tmp/modsec_audit.log",
+)
 
 # Unique per test session so audit correlation never picks up a stale entry.
 SESSION = uuid.uuid4().hex[:8]
@@ -58,12 +67,24 @@ def send(case):
     return marker, resp
 
 
+def _read_audit():
+    try:
+        out = subprocess.run(
+            shlex.split(LOG_CMD),
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=20,
+        )
+        return out.stdout
+    except (subprocess.SubprocessError, OSError):
+        return ""
+
+
 def fired_rule_ids(marker):
     """Rule ids ModSecurity logged for the request carrying this marker."""
-    if not AUDIT_LOG.exists():
-        return []
     ids = []
-    for line in AUDIT_LOG.read_text(errors="replace").splitlines():
+    for line in _read_audit().splitlines():
         line = line.strip()
         if not line or marker not in line:
             continue

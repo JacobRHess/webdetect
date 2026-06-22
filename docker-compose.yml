@@ -6,7 +6,7 @@ services:
       PORT: "8080"
       MODSEC_RULE_ENGINE: "On"
       MODSEC_AUDIT_ENGINE: "RelevantOnly"
-      MODSEC_AUDIT_LOG: "/var/log/modsec/audit.log"
+      MODSEC_AUDIT_LOG: "/tmp/modsec_audit.log"
       MODSEC_AUDIT_LOG_FORMAT: "JSON"
       MODSEC_AUDIT_LOG_TYPE: "Serial"
       PARANOIA: "1"
@@ -20,7 +20,6 @@ services:
       # The REQUEST-905 prefix sorts them before REQUEST-949 blocking evaluation so
       # a phase-2 custom rule denies on its own rather than being pre-empted by CRS.
       - ./rules/REQUEST-905-WEBDETECT.conf:/etc/modsecurity.d/owasp-crs/rules/REQUEST-905-WEBDETECT.conf:ro
-      - ./.audit:/var/log/modsec
     depends_on:
       - backend
 
