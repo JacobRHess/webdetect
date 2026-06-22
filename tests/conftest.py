@@ -27,11 +27,11 @@ CASE_HEADER = "X-Webdetect-Case"
 
 
 def load_cases():
-    data = yaml.safe_load((ROOT / "detections.yml").read_text())
+    data = yaml.safe_load((ROOT / "detections.yml").read_text(encoding="utf-8"))
     return data["cases"]
 
 
-@pytest.fixture(scope="session", autouse=True)
+@pytest.fixture(scope="session")
 def wait_for_waf():
     deadline = time.time() + 90
     last = None

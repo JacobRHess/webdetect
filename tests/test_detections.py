@@ -6,6 +6,8 @@ from conftest import fired_rule_ids, load_cases, send
 CASES = load_cases()
 IDS = [c["id"] for c in CASES]
 
+pytestmark = pytest.mark.usefixtures("wait_for_waf")
+
 
 @pytest.mark.parametrize("case", CASES, ids=IDS)
 def test_detection(case):
