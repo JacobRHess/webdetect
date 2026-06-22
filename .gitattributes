@@ -1,0 +1,4 @@
+# Keep LF in the repo for everything text — the ModSecurity .conf and the shell
+# steps in CI must not be checked out with CRLF on Linux.
+* text=auto eol=lf
+*.png binary
