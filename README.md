@@ -34,6 +34,10 @@ minor-version bumps (`942` = SQLi, `941` = XSS, `930` = LFI, `932` = RCE,
 | Reflected XSS | T1190 | CRS 941 |
 | Path traversal / LFI | T1190 | CRS 930 |
 | OS command injection | T1059 | CRS 932 |
+| Log4Shell / JNDI lookup | T1190 | CRS 944 |
+| PHP code injection | T1190 | CRS 933 |
+| CRLF / response splitting | T1190 | CRS 921 |
+| SSRF to cloud metadata | T1552.005 | CRS 934 |
 | Scanner User-Agent (sqlmap) | T1595 | CRS 913 |
 | Web shell access by name | T1505.003 | `rules/` 900100 |
 | Executable script upload | T1505.003 | `rules/` 900110 |
@@ -41,6 +45,10 @@ minor-version bumps (`942` = SQLi, `941` = XSS, `930` = LFI, `932` = RCE,
 CRS is the baseline; the two web-shell rules in `rules/REQUEST-905-WEBDETECT.conf`
 are mine — CRS won't flag a bare `GET /uploads/c99.php`, and a shell dropped by a
 known name is exactly the post-exploitation step worth catching.
+
+The ATT&CK mapping lives in [`COVERAGE.md`](COVERAGE.md) and an importable
+[Navigator layer](coverage.json), both generated from `detections.yml` by
+`scripts/build_coverage.py`. A test fails if they drift out of sync.
 
 ## Run it
 
@@ -57,6 +65,9 @@ docker compose down -v
 docker-compose.yml   nginx + ModSecurity + CRS, plus an echo backend
 detections.yml       attack/benign fixtures with expected verdicts
 rules/               custom SecRules (the authored detection layer)
+scripts/             build_coverage.py — ATT&CK layer + table from detections.yml
+COVERAGE.md          generated ATT&CK coverage table
+coverage.json        generated ATT&CK Navigator layer
 tests/               replay runner: send request, assert block + rule id
 .github/workflows/   CI that stands the stack up and replays every fixture
 ```

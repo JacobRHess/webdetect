@@ -31,7 +31,7 @@ def load_cases():
     return data["cases"]
 
 
-@pytest.fixture(scope="session", autouse=True)
+@pytest.fixture(scope="session")
 def wait_for_waf():
     deadline = time.time() + 90
     last = None
