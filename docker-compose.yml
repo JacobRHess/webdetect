@@ -1,0 +1,29 @@
+services:
+  waf:
+    image: owasp/modsecurity-crs:4.26.0-nginx-alpine-202605200705
+    environment:
+      BACKEND: "http://backend:8080"
+      PORT: "8080"
+      MODSEC_RULE_ENGINE: "On"
+      MODSEC_AUDIT_ENGINE: "RelevantOnly"
+      MODSEC_AUDIT_LOG: "/tmp/modsec_audit.log"
+      MODSEC_AUDIT_LOG_FORMAT: "JSON"
+      MODSEC_AUDIT_LOG_TYPE: "Serial"
+      PARANOIA: "1"
+      ANOMALY_INBOUND: "5"
+      ANOMALY_OUTBOUND: "4"
+      BLOCKING_PARANOIA: "1"
+    ports:
+      - "8080:8080"
+    volumes:
+      # Custom rules are dropped into the CRS rules dir (globbed by owasp-crs.load).
+      # The REQUEST-905 prefix sorts them before REQUEST-949 blocking evaluation so
+      # a phase-2 custom rule denies on its own rather than being pre-empted by CRS.
+      - ./rules/REQUEST-905-WEBDETECT.conf:/etc/modsecurity.d/owasp-crs/rules/REQUEST-905-WEBDETECT.conf:ro
+    depends_on:
+      - backend
+
+  backend:
+    image: mendhak/http-https-echo:31
+    environment:
+      HTTP_PORT: "8080"

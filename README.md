@@ -1,0 +1,62 @@
+# webdetect
+
+Web-attack detections shipped with the requests that prove they fire — replayed
+through a real ModSecurity + OWASP Core Rule Set engine in CI.
+
+Every other layer of my detection work covers network, cloud, host, and IDS
+telemetry. This one covers the application edge: the HTTP request itself. Each
+detection ships with two fixtures — a malicious request that must be blocked and
+a benign one that must pass — and CI fails if either stops behaving.
+
+## How it works
+
+```
+fixture request ─▶ nginx + ModSecurity + OWASP CRS ─▶ backend
+                          │
+                          └─▶ JSON audit log ─▶ pytest asserts the verdict
+```
+
+`docker-compose.yml` runs the official `owasp/modsecurity-crs` image in front of
+a throwaway echo backend. `detections.yml` describes each case; `pytest` sends
+the request, checks whether it was blocked (HTTP 403), and reads the ModSecurity
+audit log to confirm the *expected rule family* fired. Benign cases must reach
+the backend and trigger nothing.
+
+`rule_prefix` matches the start of a fired rule id, so the suite survives CRS
+minor-version bumps (`942` = SQLi, `941` = XSS, `930` = LFI, `932` = RCE,
+`913` = scanner, `9001` = my custom rules).
+
+## Coverage
+
+| Case | ATT&CK | Engine |
+|------|--------|--------|
+| UNION SQL injection | T1190 | CRS 942 |
+| Reflected XSS | T1190 | CRS 941 |
+| Path traversal / LFI | T1190 | CRS 930 |
+| OS command injection | T1059 | CRS 932 |
+| Scanner User-Agent (sqlmap) | T1595 | CRS 913 |
+| Web shell access by name | T1505.003 | `rules/` 900100 |
+| Executable script upload | T1505.003 | `rules/` 900110 |
+
+CRS is the baseline; the two web-shell rules in `rules/REQUEST-905-WEBDETECT.conf`
+are mine — CRS won't flag a bare `GET /uploads/c99.php`, and a shell dropped by a
+known name is exactly the post-exploitation step worth catching.
+
+## Run it
+
+```bash
+docker compose up -d
+uv sync
+uv run pytest -v
+docker compose down -v
+```
+
+## Layout
+
+```
+docker-compose.yml   nginx + ModSecurity + CRS, plus an echo backend
+detections.yml       attack/benign fixtures with expected verdicts
+rules/               custom SecRules (the authored detection layer)
+tests/               replay runner: send request, assert block + rule id
+.github/workflows/   CI that stands the stack up and replays every fixture
+```

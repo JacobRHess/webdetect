@@ -1,0 +1,175 @@
+# Each case sends one HTTP request through ModSecurity + OWASP CRS.
+# Attack cases must be blocked (HTTP 403) and, where given, a rule from the
+# named CRS family (or a webdetect custom rule) must fire. Benign cases must
+# pass through to the backend untouched.
+#
+# rule_prefix matches the start of a fired rule id, so it survives CRS minor
+# version bumps (e.g. "942" = SQLi family, "9001" = webdetect custom).
+
+cases:
+  # --- SQL injection (T1190) -------------------------------------------------
+  - id: sqli-union-select
+    attack: true
+    technique: T1190
+    desc: UNION-based SQL injection in a query parameter
+    request:
+      method: GET
+      path: /
+      params:
+        id: "1' UNION SELECT username, password FROM users-- -"
+    expect:
+      blocked: true
+      rule_prefix: "942"
+
+  - id: benign-product-search
+    attack: false
+    desc: Ordinary product search
+    request:
+      method: GET
+      path: /
+      params:
+        q: "red widgets in stock"
+    expect:
+      blocked: false
+
+  # --- Cross-site scripting (T1190) ------------------------------------------
+  - id: xss-script-tag
+    attack: true
+    technique: T1190
+    desc: Reflected XSS with a script tag
+    request:
+      method: GET
+      path: /
+      params:
+        s: "<script>alert(document.cookie)</script>"
+    expect:
+      blocked: true
+      rule_prefix: "941"
+
+  - id: benign-comment
+    attack: false
+    desc: Normal review text
+    request:
+      method: GET
+      path: /
+      params:
+        comment: "Great product, shipping was fast and the box was intact."
+    expect:
+      blocked: false
+
+  # --- Path traversal / LFI (T1190) ------------------------------------------
+  - id: path-traversal-passwd
+    attack: true
+    technique: T1190
+    desc: Directory traversal to /etc/passwd
+    request:
+      method: GET
+      path: /
+      params:
+        file: "../../../../etc/passwd"
+    expect:
+      blocked: true
+      rule_prefix: "930"
+
+  - id: benign-file-download
+    attack: false
+    desc: Legitimate report download
+    request:
+      method: GET
+      path: /
+      params:
+        file: "quarterly-report-2026.pdf"
+    expect:
+      blocked: false
+
+  # --- OS command injection (T1059) ------------------------------------------
+  - id: rce-command-injection
+    attack: true
+    technique: T1059
+    desc: Command injection chained onto a host parameter
+    request:
+      method: GET
+      path: /
+      params:
+        host: "127.0.0.1; cat /etc/passwd"
+    expect:
+      blocked: true
+      rule_prefix: "932"
+
+  - id: benign-ping-host
+    attack: false
+    desc: Plain hostname, no shell metacharacters
+    request:
+      method: GET
+      path: /
+      params:
+        host: "127.0.0.1"
+    expect:
+      blocked: false
+
+  # --- Scanner / recon (T1595) -----------------------------------------------
+  - id: scanner-sqlmap-ua
+    attack: true
+    technique: T1595
+    desc: sqlmap announces itself in the User-Agent
+    request:
+      method: GET
+      path: /
+      headers:
+        User-Agent: "sqlmap/1.8.3#stable (https://sqlmap.org)"
+    expect:
+      blocked: true
+      rule_prefix: "913"
+
+  - id: benign-browser-ua
+    attack: false
+    desc: Ordinary browser User-Agent
+    request:
+      method: GET
+      path: /
+      headers:
+        User-Agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+    expect:
+      blocked: false
+
+  # --- Web shell (T1505.003) — webdetect custom rules ------------------------
+  - id: webshell-known-filename
+    attack: true
+    technique: T1505.003
+    desc: Request for a dropped web shell by a well-known name
+    request:
+      method: GET
+      path: /uploads/c99.php
+    expect:
+      blocked: true
+      rule_prefix: "9001"
+
+  - id: webshell-script-upload
+    attack: true
+    technique: T1505.003
+    desc: Multipart upload of an executable PHP script
+    request:
+      method: POST
+      path: /upload
+      files:
+        file:
+          filename: "shell.php"
+          content: "<?php system($_GET['c']); ?>"
+          content_type: "application/x-php"
+    expect:
+      blocked: true
+      rule_prefix: "9001"
+
+  - id: benign-image-upload
+    attack: false
+    desc: Normal avatar image upload
+    request:
+      method: POST
+      path: /upload
+      files:
+        file:
+          filename: "avatar.png"
+          content: "\x89PNG\r\n\x1a\n fake but harmless"
+          content_type: "image/png"
+    expect:
+      blocked: false
