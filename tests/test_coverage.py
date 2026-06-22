@@ -9,5 +9,9 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def test_coverage_artifacts_current():
     layer, table = render()
-    assert LAYER_PATH.read_text() == layer, "coverage.json is stale — run scripts/build_coverage.py"
-    assert TABLE_PATH.read_text() == table, "COVERAGE.md is stale — run scripts/build_coverage.py"
+    assert LAYER_PATH.read_text(encoding="utf-8") == layer, (
+        "coverage.json is stale - run scripts/build_coverage.py"
+    )
+    assert TABLE_PATH.read_text(encoding="utf-8") == table, (
+        "COVERAGE.md is stale - run scripts/build_coverage.py"
+    )

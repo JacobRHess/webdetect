@@ -20,7 +20,7 @@ TABLE_PATH = ROOT / "COVERAGE.md"
 
 
 def load_attacks():
-    cases = yaml.safe_load(DETECTIONS.read_text())["cases"]
+    cases = yaml.safe_load(DETECTIONS.read_text(encoding="utf-8"))["cases"]
     return [c for c in cases if c.get("attack")]
 
 
@@ -63,7 +63,7 @@ def build_table(attacks):
     lines = [
         "# ATT&CK coverage",
         "",
-        "Generated from `detections.yml` by `scripts/build_coverage.py` — do not edit by hand.",
+        "Generated from `detections.yml` by `scripts/build_coverage.py`. Do not edit by hand.",
         "",
         "| Technique | Detections | Cases |",
         "|-----------|------------|-------|",
@@ -86,8 +86,8 @@ def render():
 
 def main():
     layer, table = render()
-    LAYER_PATH.write_text(layer)
-    TABLE_PATH.write_text(table)
+    LAYER_PATH.write_text(layer, encoding="utf-8")
+    TABLE_PATH.write_text(table, encoding="utf-8")
     print(f"wrote {LAYER_PATH.name} and {TABLE_PATH.name}")
 
 

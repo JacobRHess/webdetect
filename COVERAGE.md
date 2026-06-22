@@ -1,6 +1,6 @@
 # ATT&CK coverage
 
-Generated from `detections.yml` by `scripts/build_coverage.py` — do not edit by hand.
+Generated from `detections.yml` by `scripts/build_coverage.py`. Do not edit by hand.
 
 | Technique | Detections | Cases |
 |-----------|------------|-------|
