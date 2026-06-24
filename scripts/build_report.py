@@ -13,12 +13,15 @@ from __future__ import annotations
 import html
 from collections import defaultdict
 from pathlib import Path
+from typing import Any
 
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 DETECTIONS = ROOT / "detections.yml"
 REPORT_PATH = ROOT / "report.html"
+
+Case = dict[str, Any]
 
 # CRS family / custom-rule prefix -> human label shown on the verdict pill.
 FAMILIES = {
@@ -62,15 +65,16 @@ footer{color:var(--muted);font-size:12px;margin-top:28px;
 border-top:1px solid var(--line);padding-top:14px}"""
 
 
-def load_cases() -> list[dict]:
-    return yaml.safe_load(DETECTIONS.read_text(encoding="utf-8"))["cases"]
+def load_cases() -> list[Case]:
+    cases: list[Case] = yaml.safe_load(DETECTIONS.read_text(encoding="utf-8"))["cases"]
+    return cases
 
 
 def _family(prefix: str) -> str:
     return FAMILIES.get(prefix, f"CRS {prefix}")
 
 
-def _attack_card(case: dict) -> str:
+def _attack_card(case: Case) -> str:
     expect = case["expect"]
     family = _family(str(expect["rule_prefix"])) if expect.get("rule_prefix") else "blocked"
     return (
@@ -84,7 +88,7 @@ def _attack_card(case: dict) -> str:
     )
 
 
-def _benign_row(case: dict) -> str:
+def _benign_row(case: Case) -> str:
     return (
         '<div class="row"><span>'
         f"{html.escape(case['desc'])} <code>{html.escape(case['id'])}</code>"
@@ -98,7 +102,7 @@ def render() -> str:
     attacks = [c for c in cases if c.get("attack")]
     benign = [c for c in cases if not c.get("attack")]
 
-    grouped: dict[str, list[dict]] = defaultdict(list)
+    grouped: dict[str, list[Case]] = defaultdict(list)
     for c in attacks:
         grouped[c["technique"]].append(c)
     grouped = dict(sorted(grouped.items()))

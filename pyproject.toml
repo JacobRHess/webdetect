@@ -13,6 +13,11 @@ dependencies = [
 dev = [
     "pytest>=8.0",
     "ruff>=0.6",
+    "mypy>=1.10",
+    "types-PyYAML>=6.0",
+    "types-requests>=2.32",
+    "bandit>=1.7",
+    "pip-audit>=2.7",
 ]
 
 [tool.ruff]
@@ -21,6 +26,15 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["scripts"]
+
+[tool.bandit]
+# tests/conftest.py drives the WAF stack via subprocess with fixed argument
+# lists (no shell). The source scanned here (scripts/) has no such calls.
 
 [tool.pytest.ini_options]
 addopts = "-ra"

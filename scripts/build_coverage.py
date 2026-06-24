@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 from collections import defaultdict
 from pathlib import Path
+from typing import Any
 
 import yaml
 
@@ -18,30 +19,33 @@ DETECTIONS = ROOT / "detections.yml"
 LAYER_PATH = ROOT / "coverage.json"
 TABLE_PATH = ROOT / "COVERAGE.md"
 
+Case = dict[str, Any]
 
-def load_attacks():
-    cases = yaml.safe_load(DETECTIONS.read_text(encoding="utf-8"))["cases"]
+
+def load_attacks() -> list[Case]:
+    cases: list[Case] = yaml.safe_load(DETECTIONS.read_text(encoding="utf-8"))["cases"]
     return [c for c in cases if c.get("attack")]
 
 
-def by_technique(attacks):
-    grouped = defaultdict(list)
+def by_technique(attacks: list[Case]) -> dict[str, list[Case]]:
+    grouped: dict[str, list[Case]] = defaultdict(list)
     for c in attacks:
         grouped[c["technique"]].append(c)
     return dict(sorted(grouped.items()))
 
 
-def build_layer(attacks):
+def build_layer(attacks: list[Case]) -> dict[str, Any]:
     grouped = by_technique(attacks)
+    scores = {tid: len(cases) for tid, cases in grouped.items()}
     techniques = [
         {
             "techniqueID": tid,
-            "score": len(cases),
+            "score": scores[tid],
             "color": "#2f7d3a",
-            "comment": ", ".join(c["id"] for c in cases),
+            "comment": ", ".join(c["id"] for c in grouped[tid]),
             "enabled": True,
         }
-        for tid, cases in grouped.items()
+        for tid in grouped
     ]
     return {
         "name": "webdetect",
@@ -52,13 +56,13 @@ def build_layer(attacks):
         "gradient": {
             "colors": ["#d7f0d7", "#2f7d3a"],
             "minValue": 0,
-            "maxValue": max((t["score"] for t in techniques), default=1),
+            "maxValue": max(scores.values(), default=1),
         },
         "hideDisabled": True,
     }
 
 
-def build_table(attacks):
+def build_table(attacks: list[Case]) -> str:
     grouped = by_technique(attacks)
     lines = [
         "# ATT&CK coverage",
@@ -77,14 +81,14 @@ def build_table(attacks):
     return "\n".join(lines)
 
 
-def render():
+def render() -> tuple[str, str]:
     attacks = load_attacks()
     layer = json.dumps(build_layer(attacks), indent=2) + "\n"
     table = build_table(attacks)
     return layer, table
 
 
-def main():
+def main() -> None:
     layer, table = render()
     LAYER_PATH.write_text(layer, encoding="utf-8")
     TABLE_PATH.write_text(table, encoding="utf-8")
