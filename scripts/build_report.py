@@ -103,9 +103,9 @@ def render() -> str:
         grouped[c["technique"]].append(c)
     grouped = dict(sorted(grouped.items()))
 
-    families = sorted(
+    families = {
         _family(str(c["expect"]["rule_prefix"])) for c in attacks if c["expect"].get("rule_prefix")
-    )
+    }
 
     groups_html = []
     for tid, group in grouped.items():
