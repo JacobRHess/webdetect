@@ -26,6 +26,6 @@ services:
       - backend
 
   backend:
-    image: mendhak/http-https-echo:31@sha256:0fefe04350131d7bb28355e3bf037062643e45f4a8a32f23679529e1b09d8ce4
+    image: mendhak/http-https-echo:41@sha256:2046be25f4a2c0bdda662ebfb7c2b7b60fc95c31d97987be143645a8a2194a40
     environment:
       HTTP_PORT: "8080"
