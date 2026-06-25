@@ -20,7 +20,7 @@ def test_detection(case):
         )
     else:
         assert resp.status_code != 403, (
-            f"{case['id']}: benign request was blocked (403) — false positive"
+            f"{case['id']}: benign request was blocked (403), false positive"
         )
 
     prefix = expect.get("rule_prefix")

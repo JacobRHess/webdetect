@@ -1,12 +1,12 @@
 # webdetect
 
-Web-attack detections shipped with the requests that prove they fire — replayed
+Web-attack detections shipped with the requests that prove they fire, replayed
 through a real ModSecurity + OWASP Core Rule Set engine in CI.
 
 Every other layer of my detection work covers network, cloud, host, and IDS
 telemetry. This one covers the application edge: the HTTP request itself. Each
-detection ships with two fixtures — a malicious request that must be blocked and
-a benign one that must pass — and CI fails if either stops behaving.
+detection ships with two fixtures, a malicious request that must be blocked and
+a benign one that must pass, and CI fails if either stops behaving.
 
 ## How it works
 
@@ -43,12 +43,18 @@ minor-version bumps (`942` = SQLi, `941` = XSS, `930` = LFI, `932` = RCE,
 | Executable script upload | T1505.003 | `rules/` 900110 |
 
 CRS is the baseline; the two web-shell rules in `rules/REQUEST-905-WEBDETECT.conf`
-are mine — CRS won't flag a bare `GET /uploads/c99.php`, and a shell dropped by a
+are mine. CRS won't flag a bare `GET /uploads/c99.php`, and a shell dropped by a
 known name is exactly the post-exploitation step worth catching.
 
 The ATT&CK mapping lives in [`COVERAGE.md`](COVERAGE.md) and an importable
 [Navigator layer](coverage.json), both generated from `detections.yml` by
 `scripts/build_coverage.py`. A test fails if they drift out of sync.
+
+[`report.html`](report.html) is a self-contained catalog of the whole pack:
+every attack with the verdict it must get and the CRS family or custom rule that
+delivers it, paired against the benign traffic that must pass. Also generated
+from `detections.yml` (`scripts/build_report.py`), also guarded by a staleness
+test. Open it offline; it loads no external resources.
 
 ## Run it
 
@@ -65,9 +71,10 @@ docker compose down -v
 docker-compose.yml   nginx + ModSecurity + CRS, plus an echo backend
 detections.yml       attack/benign fixtures with expected verdicts
 rules/               custom SecRules (the authored detection layer)
-scripts/             build_coverage.py — ATT&CK layer + table from detections.yml
+scripts/             build_coverage.py + build_report.py, both from detections.yml
 COVERAGE.md          generated ATT&CK coverage table
 coverage.json        generated ATT&CK Navigator layer
+report.html          generated self-contained detection catalog
 tests/               replay runner: send request, assert block + rule id
 .github/workflows/   CI that stands the stack up and replays every fixture
 ```

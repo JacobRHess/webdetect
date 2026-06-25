@@ -132,7 +132,7 @@ cases:
     expect:
       blocked: false
 
-  # --- Web shell (T1505.003) — webdetect custom rules ------------------------
+  # --- Web shell (T1505.003), webdetect custom rules -------------------------
   - id: webshell-known-filename
     attack: true
     technique: T1505.003

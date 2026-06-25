@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>webdetect detection catalog</title>
+<style>:root{--bg:#0d1117;--panel:#161b22;--line:#30363d;--fg:#e6edf3;
+--muted:#8b949e;--block:#f85149;--pass:#3fb950;--accent:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
+font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.wrap{max-width:1000px;margin:0 auto;padding:32px 20px}
+h1{font-size:20px;margin:0 0 4px}.sub{color:var(--muted);margin:0 0 24px}
+h2.grp{font-size:13px;text-transform:uppercase;letter-spacing:.06em;
+color:var(--accent);margin:28px 0 10px}
+.summary{display:flex;gap:24px;margin:0 0 8px;flex-wrap:wrap}
+.summary div{background:var(--panel);border:1px solid var(--line);
+border-radius:8px;padding:12px 18px}.summary b{font-size:22px;display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;
+padding:14px 18px;margin:0 0 12px}.card h3{font-size:15px;margin:0 0 2px}
+.card .meta{color:var(--muted);font-size:12px;margin:0 0 10px}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;
+padding:1px 9px;margin:0 6px 0 0;font-size:11px;color:var(--accent)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;
+border-top:1px solid var(--line);padding:9px 0}.row:last-child{padding-bottom:0}
+.row code{color:var(--muted);word-break:break-all}
+.pill{font-size:11px;font-weight:600;padding:2px 10px;border-radius:999px;
+white-space:nowrap}
+.block{background:rgba(248,81,73,.15);color:var(--block)}
+.pass{background:rgba(63,185,80,.15);color:var(--pass)}
+footer{color:var(--muted);font-size:12px;margin-top:28px;
+border-top:1px solid var(--line);padding-top:14px}</style>
+</head>
+<body>
+<div class="wrap">
+<h1>webdetect detection catalog</h1>
+<p class="sub">Every web attack the pack catches, with the verdict it must get
+from ModSecurity + OWASP CRS, paired against benign traffic that must pass.
+Generated from detections.yml; CI replays each case against the real engine.</p>
+<div class="summary">
+<div><b>11</b>attack detections</div>
+<div><b>5</b>ATT&amp;CK techniques</div>
+<div><b>10</b>rule families</div>
+<div><b>10</b>benign fixtures</div>
+</div>
+<h2 class="grp">T1059</h2>
+<div class="card"><h3>Command injection chained onto a host parameter</h3><p class="meta"><span class="chip">T1059</span><code>rce-command-injection</code></p><div class="row"><span>must be blocked</span><span class="pill block">RCE (CRS 932)</span></div></div><h2 class="grp">T1190</h2>
+<div class="card"><h3>UNION-based SQL injection in a query parameter</h3><p class="meta"><span class="chip">T1190</span><code>sqli-union-select</code></p><div class="row"><span>must be blocked</span><span class="pill block">SQLi (CRS 942)</span></div></div>
+<div class="card"><h3>Reflected XSS with a script tag</h3><p class="meta"><span class="chip">T1190</span><code>xss-script-tag</code></p><div class="row"><span>must be blocked</span><span class="pill block">XSS (CRS 941)</span></div></div>
+<div class="card"><h3>Directory traversal to /etc/passwd</h3><p class="meta"><span class="chip">T1190</span><code>path-traversal-passwd</code></p><div class="row"><span>must be blocked</span><span class="pill block">LFI (CRS 930)</span></div></div>
+<div class="card"><h3>JNDI lookup string smuggled through a request header</h3><p class="meta"><span class="chip">T1190</span><code>log4shell-jndi-header</code></p><div class="row"><span>must be blocked</span><span class="pill block">Java/JNDI (CRS 944)</span></div></div>
+<div class="card"><h3>PHP code smuggled into a parameter</h3><p class="meta"><span class="chip">T1190</span><code>php-code-injection</code></p><div class="row"><span>must be blocked</span><span class="pill block">PHP (CRS 933)</span></div></div>
+<div class="card"><h3>CRLF in a redirect parameter to inject a header</h3><p class="meta"><span class="chip">T1190</span><code>crlf-response-splitting</code></p><div class="row"><span>must be blocked</span><span class="pill block">CRLF (CRS 921)</span></div></div><h2 class="grp">T1505.003</h2>
+<div class="card"><h3>Request for a dropped web shell by a well-known name</h3><p class="meta"><span class="chip">T1505.003</span><code>webshell-known-filename</code></p><div class="row"><span>must be blocked</span><span class="pill block">webdetect custom rule</span></div></div>
+<div class="card"><h3>Multipart upload of an executable PHP script</h3><p class="meta"><span class="chip">T1505.003</span><code>webshell-script-upload</code></p><div class="row"><span>must be blocked</span><span class="pill block">webdetect custom rule</span></div></div><h2 class="grp">T1552.005</h2>
+<div class="card"><h3>SSRF reaching the cloud instance metadata endpoint to steal credentials</h3><p class="meta"><span class="chip">T1552.005</span><code>ssrf-cloud-metadata</code></p><div class="row"><span>must be blocked</span><span class="pill block">SSRF (CRS 934)</span></div></div><h2 class="grp">T1595</h2>
+<div class="card"><h3>sqlmap announces itself in the User-Agent</h3><p class="meta"><span class="chip">T1595</span><code>scanner-sqlmap-ua</code></p><div class="row"><span>must be blocked</span><span class="pill block">Scanner (CRS 913)</span></div></div>
+<h2 class="grp">Legitimate traffic</h2><div class="card"><div class="row"><span>Ordinary product search <code>benign-product-search</code></span><span class="pill pass">must pass</span></div><div class="row"><span>Normal review text <code>benign-comment</code></span><span class="pill pass">must pass</span></div><div class="row"><span>Legitimate report download <code>benign-file-download</code></span><span class="pill pass">must pass</span></div><div class="row"><span>Plain hostname, no shell metacharacters <code>benign-ping-host</code></span><span class="pill pass">must pass</span></div><div class="row"><span>Ordinary browser User-Agent <code>benign-browser-ua</code></span><span class="pill pass">must pass</span></div><div class="row"><span>Normal avatar image upload <code>benign-image-upload</code></span><span class="pill pass">must pass</span></div><div class="row"><span>Server-side fetch of a normal external asset <code>benign-image-fetch</code></span><span class="pill pass">must pass</span></div><div class="row"><span>Ordinary version header <code>benign-version-header</code></span><span class="pill pass">must pass</span></div><div class="row"><span>Plain text to render <code>benign-render-text</code></span><span class="pill pass">must pass</span></div><div class="row"><span>Normal relative redirect target <code>benign-redirect</code></span><span class="pill pass">must pass</span></div></div>
+<footer>Open offline; no external resources are loaded. This page is the spec,
+not a test run: the verdicts here are what CI asserts on every push.</footer>
+</div>
+</body>
+</html>
