@@ -249,6 +249,42 @@ cases:
     expect:
       blocked: false
 
+  # --- Benign near-misses: legitimate traffic that resembles an attack -------
+  # These read as adversarial to a human but must pass CRS untouched. They are
+  # the real test of a rule's precision: catch the attack, not the customer.
+  - id: benign-apostrophe-name
+    attack: false
+    desc: Search for a surname with an apostrophe, the classic SQLi look-alike
+    request:
+      method: GET
+      path: /
+      params:
+        q: "O'Brien & Sons handcrafted leather"
+    expect:
+      blocked: false
+
+  - id: benign-select-in-prose
+    attack: false
+    desc: Product question containing the word SELECT in plain English
+    request:
+      method: GET
+      path: /
+      params:
+        comment: "Can you help me select the right size before I order?"
+    expect:
+      blocked: false
+
+  - id: benign-comparison-text
+    attack: false
+    desc: Note with angle brackets and an ampersand from a maths comparison
+    request:
+      method: GET
+      path: /
+      params:
+        note: "margin < 20% & profit > 100, please review before shipping"
+    expect:
+      blocked: false
+
   # --- HTTP response splitting / CRLF injection (T1190) ----------------------
   - id: crlf-response-splitting
     attack: true
