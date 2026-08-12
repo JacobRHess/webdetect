@@ -2,7 +2,7 @@ services:
   waf:
     # Pinned by digest so the WAF under test can't shift out from under the
     # fixtures. Tag kept for readability; the digest is what actually resolves.
-    image: owasp/modsecurity-crs:4.26.0-nginx-alpine-202605200705@sha256:bc16c20f92d6a4deaabf3bb6acb93925da4950f98a6da37d0ae1a1fd4b52de9e
+    image: owasp/modsecurity-crs:4-nginx-alpine-202608050608@sha256:36c570845f8207aec472db2aa1bc2707bfd3376dfac00f4e5f8575eeafa35d24
     environment:
       BACKEND: "http://backend:8080"
       PORT: "8080"
